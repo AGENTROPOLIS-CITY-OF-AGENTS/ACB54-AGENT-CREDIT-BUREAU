@@ -14,7 +14,9 @@
   "use strict";
   var THREE = window.THREE;
   var stage = document.getElementById("stage");
-  function fail(msg) { document.body.classList.add("no3d"); var f = document.getElementById("fallback"); if (f) { f.hidden = false; f.querySelector("p").textContent = msg; } }
+  function fail(msg) { document.body.classList.add("no3d", "ready"); var f = document.getElementById("fallback"); if (f) { f.hidden = false; f.querySelector("p").textContent = msg; } }
+  setTimeout(function () { if (!document.body.classList.contains("ready")) fail("The 3D world is taking too long to start on this device. Please send a screenshot of this."); }, 20000);
+  window.addEventListener("error", function (e) { if (!document.body.classList.contains("ready")) fail("The 3D world could not start: " + (e.message || "script error") + ". Please send a screenshot of this."); });
   if (!THREE || !stage) { fail("This preview needs WebGL."); return; }
 
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
