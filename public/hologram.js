@@ -60,15 +60,15 @@ export function mountHologram(host) {
   const rimLime = new THREE.PointLight(0xb9f25b, 14, 10, 2);
   rimLime.position.set(3.2, -1.2, -1.2);
   scene.add(rimLime);
-  const fill = new THREE.PointLight(0x00d9ef, 8, 10, 2);
-  fill.position.set(0, -0.5, 3.5);
+  const fill = new THREE.PointLight(0x00d9ef, 3, 10, 2);
+  fill.position.set(-1.5, -2.2, 3);
   scene.add(fill);
 
   // Stage: black metal disc, glowing lip, orbit rings and a faint projector cone.
   const floorY = -2.05;
   const disc = new THREE.Mesh(
     new THREE.CylinderGeometry(2.6, 2.8, 0.2, 128),
-    new THREE.MeshPhysicalMaterial({ color: 0x050607, metalness: 0.92, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.18 }),
+    new THREE.MeshPhysicalMaterial({ color: 0x020203, metalness: 0.85, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.12 }),
   );
   disc.position.y = floorY;
   disc.receiveShadow = true;
@@ -88,7 +88,7 @@ export function mountHologram(host) {
   });
   const cone = new THREE.Mesh(
     new THREE.ConeGeometry(1.9, 3.6, 72, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x00d9ef, transparent: true, opacity: 0.03, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ color: 0x00d9ef, transparent: true, opacity: 0.015, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   cone.rotation.x = Math.PI;
   cone.position.y = floorY + 1.9;
@@ -113,7 +113,7 @@ export function mountHologram(host) {
 
   const body = new THREE.Mesh(
     slabGeometry(W, H, D, R),
-    new THREE.MeshPhysicalMaterial({ color: 0x030405, metalness: 0.75, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.06, iridescence: 0.8, iridescenceIOR: 1.7, iridescenceThicknessRange: [200, 700] }),
+    new THREE.MeshPhysicalMaterial({ color: 0x030405, metalness: 0.75, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.5, iridescence: 0.8, iridescenceIOR: 1.7, iridescenceThicknessRange: [200, 700] }),
   );
   body.castShadow = true;
   card.add(body);
@@ -136,17 +136,17 @@ export function mountHologram(host) {
   const faceGeo = new THREE.ShapeGeometry(roundedShape(W - 0.08, H - 0.08, R - 0.04), 24);
   fitUVs(faceGeo, W - 0.08, H - 0.08);
   const front = faceMesh(faceGeo, frontTex);
-  front.position.z = D / 2 + 0.014;
+  front.position.z = D / 2 + 0.024; // in front of the bevel (0.018), so the print is not hidden inside the slab
   card.add(front);
   const back = faceMesh(faceGeo, backTex);
-  back.position.z = -(D / 2 + 0.014);
+  back.position.z = -(D / 2 + 0.024);
   back.rotation.y = Math.PI;
   card.add(back);
   const foilF = foilMesh(faceGeo);
-  foilF.position.z = D / 2 + 0.02;
+  foilF.position.z = D / 2 + 0.03;
   card.add(foilF);
   const foilB = foilMesh(faceGeo);
-  foilB.position.z = -(D / 2 + 0.02);
+  foilB.position.z = -(D / 2 + 0.03);
   foilB.rotation.y = Math.PI;
   card.add(foilB);
 
@@ -312,8 +312,8 @@ function canvasTexture(c, renderer) {
 
 function faceMesh(geo, tex) {
   return new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
-    map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.62,
-    metalness: 0.15, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05,
+    map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.8,
+    metalness: 0.1, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 0.2,
   }));
 }
 
@@ -350,7 +350,7 @@ function foilMesh(geo) {
         float grain = hash(floor(vUv*vec2(240.0,360.0)));
         float glints = step(0.997, grain) * (0.5 + 0.5*sin(uTime*3.0 + grain*40.0));
         float edge = pow(1.0-facing, 2.0);
-        vec3 col = film * (0.03 + 0.2*edge) + film*sheen*0.14 + vec3(glints)*0.5;
+        vec3 col = film * (0.015 + 0.16*edge) + film*sheen*0.08 + vec3(glints)*0.4;
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
