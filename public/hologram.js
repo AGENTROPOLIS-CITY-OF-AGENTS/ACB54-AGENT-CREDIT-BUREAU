@@ -43,8 +43,7 @@ export function mountHologram(host) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  camera.position.set(0, 0.25, 8.2);
-  camera.lookAt(0, 0.1, 0);
+  camera.position.set(0, 0.0, 8.2);
 
   // Lights: neutral key that casts the card's shadow; red, lime and cyan rims for the edges.
   const key = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -65,7 +64,7 @@ export function mountHologram(host) {
   scene.add(fill);
 
   // Stage: black metal disc, glowing lip, orbit rings and a faint projector cone.
-  const floorY = -2.05;
+  const floorY = -1.95;
   const disc = new THREE.Mesh(
     new THREE.CylinderGeometry(2.6, 2.8, 0.2, 128),
     new THREE.MeshPhysicalMaterial({ color: 0x020203, metalness: 0.85, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.12 }),
@@ -153,7 +152,7 @@ export function mountHologram(host) {
   // ---------- Post ----------
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.5, 0.82));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.3, 0.86));
   composer.addPass(new OutputPass());
 
   function resize() {
@@ -164,7 +163,9 @@ export function mountHologram(host) {
     canvas.style.height = h + 'px';
     composer.setSize(w, h);
     camera.aspect = w / h;
-    camera.position.z = w / h < 0.8 ? 9.6 : 8.2;
+    // Fit the card: about 3.7 units of height and 2.7 of width in view.
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    camera.position.z = Math.max(3.7 / 2 / half, 2.7 / camera.aspect / 2 / half) + 0.3;
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(host);
@@ -226,7 +227,7 @@ export function mountHologram(host) {
       if (!reduced && turn.idle > 4 && Math.abs(turn.vYaw) < 0.0005) turn.yaw += Math.sin(t * 0.5) * 0.0016;
     }
     card.rotation.set(turn.pitch, turn.yaw, 0);
-    card.position.y = 0.15 + (reduced ? 0 : Math.sin(t * 1.0) * 0.05);
+    card.position.y = 0.2 + (reduced ? 0 : Math.sin(t * 1.0) * 0.05);
     orbits.rotation.y = reduced ? 0 : t * 0.08;
     motes.rotation.y = reduced ? 0 : -t * 0.22;
     foilF.material.uniforms.uTime.value = t;
@@ -310,11 +311,10 @@ function canvasTexture(c, renderer) {
   return t;
 }
 
+// The print is unlit and not tone mapped, so its blacks stay black and the text
+// stays sharp; the foil layer on top supplies the angle-dependent shine.
 function faceMesh(geo, tex) {
-  return new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
-    map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.8,
-    metalness: 0.1, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 0.2,
-  }));
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: 0xe6e6e6, toneMapped: false }));
 }
 
 // Holographic foil: a thin-film rainbow that shifts with the viewing angle, a
@@ -350,7 +350,7 @@ function foilMesh(geo) {
         float grain = hash(floor(vUv*vec2(240.0,360.0)));
         float glints = step(0.997, grain) * (0.5 + 0.5*sin(uTime*3.0 + grain*40.0));
         float edge = pow(1.0-facing, 2.0);
-        vec3 col = film * (0.015 + 0.16*edge) + film*sheen*0.08 + vec3(glints)*0.4;
+        vec3 col = film * (0.01 + 0.12*edge) + film*sheen*0.05 + vec3(glints)*0.3;
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -476,7 +476,7 @@ function text(g, s, x, y, font, color, align = 'left', spacing = 0, glow = null)
   g.save();
   g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic';
   if ('letterSpacing' in g) g.letterSpacing = spacing + 'px';
-  if (glow) { g.shadowColor = glow; g.shadowBlur = 28; }
+  if (glow) { g.shadowColor = glow; g.shadowBlur = 10; }
   g.fillText(s, x, y);
   g.restore();
 }
