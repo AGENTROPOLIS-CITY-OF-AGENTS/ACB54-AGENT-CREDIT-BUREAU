@@ -181,8 +181,19 @@ function bar(v, cls = '') {
   return h('div', { class: 'bar ' + cls }, i);
 }
 
+let holo = null;
+let holoTried = false;
+async function hologram(p) {
+  if (!holoTried) {
+    holoTried = true;
+    try { holo = (await import('/hologram.js')).mountHologram($('#holo')); } catch { holo = null; }
+  }
+  holo?.update(p);
+}
+
 async function showPassport(agent) {
   const p = await api('/api/passport/' + encodeURIComponent(agent));
+  hologram(p);
   put('#passport',
     h('div', { class: 'label' }, 'ACB54 AGENT CREDIT PASSPORT'),
     h('div', { class: 'agent' }, p.agent, h('span', { class: 'muted' }, ' · ', p.operator)),

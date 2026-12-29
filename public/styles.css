@@ -81,3 +81,6 @@ td.num{font:700 1rem var(--mono);color:var(--cyan)}
 .chain .arrow{color:var(--muted);font-size:1.4rem}
 .foot{text-align:center;color:var(--muted);font-size:.75rem;padding:30px}
 .err{color:var(--red);font-weight:600;margin-top:12px}
+.holo{margin-top:18px;border-radius:20px;overflow:hidden;border:1px solid #1d3442;background:#03060a;min-height:0;cursor:grab}
+.holo:empty{display:none}
+.holo canvas{display:block}
