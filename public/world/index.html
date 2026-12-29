@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ACB54 · Agent Credit Bureau · Tokyo 2028</title>
+<meta name="claude:search" content="ACB54 Agent Credit Bureau, an explorable 3D world in near-future Tokyo, 2028: walk the plaza of the bureau's 150 metre black glass tower at night, pass the ENTITY54 gate and visit Passport, Evidence vault, Scoring lab, Certificate, Disputes and Receipts, staffed by animated human agents. Black with cyan and a red accent. Demo data, fictional agents.">
+<link rel="stylesheet" href="world.css">
+</head>
+<body>
+<div id="stage"></div>
+<a class="brand" href="/" aria-label="Back to the ACB54 bureau"><b>ACB54</b><i></i><span>TOKYO 2028</span></a>
+<div class="hint"><span class="keys">Drag to look &middot; W A S D to walk &middot; Shift to run</span><br>Tap the floor to walk there</div>
+<section id="info" aria-live="polite"><button class="close" type="button" aria-label="Show or hide the description">&ndash;</button><h2>NEURO Tokyo 2028</h2><p></p><small>Demo data &middot; fictional agents &middot; nothing is live</small></section>
+<div id="prompt" hidden><p><b>ENTITY54 &middot; default deny.</b> Present a slip with scope acb54:receipt:write to pass.</p><button id="allow" type="button">Present slip</button></div>
+<div id="toast" hidden></div>
+<nav id="stops" aria-label="Stops"></nav>
+<div id="joy" aria-hidden="true"><span></span></div>
+<div id="fallback" hidden><p></p></div>
+<div id="loading"><div>ACB54 &middot; LOADING THE DISTRICT</div></div>
+<script src="three-bundle.js"></script>
+<script src="world.js"></script>
+</body>
+</html>

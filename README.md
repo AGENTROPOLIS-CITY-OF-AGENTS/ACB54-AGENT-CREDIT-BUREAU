@@ -130,6 +130,12 @@ Set `NEBIUS_API_KEY` (and a fixed `ACB54_SIGNING_KEY`, so the public key stays t
 }
 ```
 
+## Walk the bureau in 3D
+
+Open `/world/` (or the button on the home page) for an explorable 3D version of the same process, set in a Tokyo business district in 2028. You arrive on the plaza of the bureau's black glass tower, walk in through the ENTITY54 turnstiles (default deny until you present a slip) and visit the Passport desk, Evidence vault, Scoring lab, Certificate, Disputes room and Receipts kiosks. Human agents staff each station and one applicant walks the full route.
+
+Drag to look, W A S D or the on-screen joystick to walk, Shift to run, or tap the floor to walk there. The figures shown are fictional demo data; the live, verifiable flow is the web app itself.
+
 ## Layout
 
 ```
@@ -141,6 +147,7 @@ src/score.js           the published score
 src/bureau.js          ties ledger, scores and model readings together
 public/                the six-station web app and the two-sided WebGL hologram certificate
 public/vendor/three/   three.js r170 (MIT), vendored so the page needs no CDN
+public/world/          the explorable 3D bureau in Tokyo 2028 (three.js r186 bundle, CC0 human model)
 samples/               fictional evidence screenshots and score cards
 bin/verify.mjs         terminal verifier
 test/                  node:test suites
@@ -155,4 +162,4 @@ docs/                  demo video script and submission notes
 
 ## License
 
-MIT. See [LICENSE](LICENSE). three.js is MIT, see public/vendor/three/LICENSE.
+MIT. See [LICENSE](LICENSE). three.js is MIT, see public/vendor/three/LICENSE and public/world/THREE-LICENSE.txt. The people in the 3D world use the Universal Animation Library mannequin by Quaternius (CC0 1.0). See [CREDITS.md](CREDITS.md).

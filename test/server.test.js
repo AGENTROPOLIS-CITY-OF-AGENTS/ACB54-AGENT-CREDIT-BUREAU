@@ -55,3 +55,19 @@ test('end to end in offline mode: read, issue, retry, correct, compare, verify',
   assert.equal((await fetch(base + '/lib/receipts.js')).status, 404, 'only the verifier modules are served from src');
   assert.equal((await fetch(base + '/lib/verify-core.js')).status, 200);
 });
+
+test('the 3D world is served with its model and no inline styles', async (t) => {
+  const bureau = new Bureau({ tokenFactory: new TokenFactory(), samples: loadSamples() });
+  const srv = createServer({ bureau }).listen(0);
+  t.after(() => srv.close());
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const page = await fetch(base + '/world/');
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.ok(html.includes('world.js') && !/<style|style=/.test(html), 'world page keeps the CSP: no inline styles');
+  for (const f of ['world.js', 'world.css', 'three-bundle.js']) assert.equal((await fetch(base + '/world/' + f)).status, 200, f);
+  const glb = await fetch(base + '/world/ual-human.glb');
+  assert.equal(glb.status, 200);
+  assert.equal(glb.headers.get('content-type'), 'model/gltf-binary');
+  assert.equal(Buffer.from(await glb.arrayBuffer()).subarray(0, 4).toString(), 'glTF');
+});

@@ -109,7 +109,7 @@ function readBody(req) {
   });
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.glb': 'model/gltf-binary' };
 const STATIC = [
   ['/lib/', path.join(ROOT, 'src'), new Set(['canonical.js', 'verify-core.js'])],
   ['/samples/', path.join(ROOT, 'samples'), null],
@@ -120,6 +120,7 @@ function serveStatic(pathname, res) {
   for (const [prefix, dir, allow] of STATIC) {
     if (!pathname.startsWith(prefix)) continue;
     let rel = decodeURIComponent(pathname.slice(prefix.length)) || 'index.html';
+    if (rel.endsWith('/')) rel += 'index.html';
     if (allow && !allow.has(rel)) continue;
     const file = path.resolve(dir, rel);
     if (!file.startsWith(dir + path.sep)) return send(res, 403, { error: 'forbidden' });

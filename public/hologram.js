@@ -2,7 +2,7 @@
 // Front: the Agent Credit Passport. Back: the Certificate of Evidence with the
 // three clauses (identity, acceptance, correction). Drag or swipe to turn it;
 // a holographic foil layer shifts colour with the viewing angle. Black is the
-// dominant colour, with red, cyan and lime accents. Everything printed on it is
+// dominant colour, with cyan and red accents. Everything printed on it is
 // drawn from the live passport data.
 import * as THREE from './vendor/three/three.module.min.js';
 import { RoomEnvironment } from './vendor/three/jsm/environments/RoomEnvironment.js';
@@ -11,7 +11,7 @@ import { RenderPass } from './vendor/three/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './vendor/three/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/three/jsm/postprocessing/OutputPass.js';
 
-const CYAN = '#00d9ef', RED = '#f23e52', LIME = '#b9f25b', INK = '#f2f7fa', MUTED = '#8a98a3';
+const CYAN = '#00d9ef', RED = '#f23e52', LIME = '#7fe8f6', INK = '#f2f7fa', MUTED = '#8a98a3';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Card size in world units (portrait, like a passport), thickness and corner radius.
@@ -45,7 +45,7 @@ export function mountHologram(host) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0.0, 8.2);
 
-  // Lights: neutral key that casts the card's shadow; red, lime and cyan rims for the edges.
+  // Lights: neutral key that casts the card's shadow; red and cyan rims for the edges.
   const key = new THREE.DirectionalLight(0xffffff, 2.0);
   key.position.set(2.5, 5, 5);
   key.castShadow = true;
@@ -56,7 +56,7 @@ export function mountHologram(host) {
   const rimRed = new THREE.PointLight(0xf23e52, 26, 12, 2);
   rimRed.position.set(-3.2, 1.6, -1.8);
   scene.add(rimRed);
-  const rimLime = new THREE.PointLight(0xb9f25b, 14, 10, 2);
+  const rimLime = new THREE.PointLight(0x6fe6f5, 14, 10, 2);
   rimLime.position.set(3.2, -1.2, -1.2);
   scene.add(rimLime);
   const fill = new THREE.PointLight(0x00d9ef, 3, 10, 2);
@@ -79,7 +79,7 @@ export function mountHologram(host) {
   const orbits = new THREE.Group();
   orbits.position.y = floorY + 0.25;
   scene.add(orbits);
-  [[2.2, 0x00d9ef, 0.0], [2.45, 0xb9f25b, 0.35], [2.0, 0xf23e52, -0.5]].forEach(([r, c, tilt]) => {
+  [[2.2, 0x00d9ef, 0.0], [2.45, 0x6fe6f5, 0.35], [2.0, 0xf23e52, -0.5]].forEach(([r, c, tilt]) => {
     const o = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 220), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55 }));
     o.rotation.x = Math.PI / 2 + tilt * 0.15;
     o.rotation.y = tilt;
@@ -112,12 +112,12 @@ export function mountHologram(host) {
 
   const body = new THREE.Mesh(
     slabGeometry(W, H, D, R),
-    new THREE.MeshPhysicalMaterial({ color: 0x030405, metalness: 0.75, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.5, iridescence: 0.8, iridescenceIOR: 1.7, iridescenceThicknessRange: [200, 700] }),
+    new THREE.MeshPhysicalMaterial({ color: 0x030405, metalness: 0.75, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.5, iridescence: 0.3, iridescenceIOR: 1.5, iridescenceThicknessRange: [320, 420] }),
   );
   body.castShadow = true;
   card.add(body);
 
-  // Glowing gradient rim: cyan top-left through lime to red bottom-right, on both sides.
+  // Glowing gradient rim: cyan top-left through ice cyan to red bottom-right, on both sides.
   const rimGeo = new THREE.EdgesGeometry(slabGeometry(W + 0.012, H + 0.012, D + 0.012, R), 25);
   const pos = rimGeo.getAttribute('position');
   const cols = new Float32Array(pos.count * 3);
@@ -241,7 +241,7 @@ export function mountHologram(host) {
   function setArc(score) {
     if (ringArc) { ringGroup.remove(ringArc); ringArc.geometry.dispose(); }
     const frac = Math.max(0.001, (score - 300) / 700);
-    const color = score >= 750 ? 0xb9f25b : score >= 500 ? 0x00d9ef : 0xf23e52;
+    const color = score >= 750 ? 0x6fe6f5 : score >= 500 ? 0x00d9ef : 0xf23e52;
     ringArc = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.03, 10, 240, frac * Math.PI * 2), new THREE.MeshBasicMaterial({ color, toneMapped: false }));
     ringGroup.add(ringArc);
   }
@@ -335,7 +335,7 @@ function foilMesh(geo) {
     fragmentShader: `
       uniform float uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       vec3 palette(float x){
-        // cyan -> lime -> red, the ACB54 accents
+        // cyan -> ice cyan -> red, the ACB54 accents
         x = fract(x);
         vec3 c = vec3(0.0,0.85,0.94), l = vec3(0.73,0.95,0.36), r = vec3(0.95,0.24,0.32);
         return x < 0.333 ? mix(c,l,x*3.0) : x < 0.666 ? mix(l,r,(x-0.333)*3.0) : mix(r,c,(x-0.666)*3.0);
