@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACB54 · Agent Credit Bureau</title>
+<meta name="description" content="Portable agent reputation built on receipts anyone can verify. Evidence read by NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory.">
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">ACB<b>54</b></span><span class="sub">AGENT CREDIT BUREAU · AGENTROPOLIS</span></div>
+  <div id="mode" class="mode">checking mode…</div>
+</header>
+
+<nav class="stations" aria-label="Stations">
+  <a href="#gate">01 Gate</a><a href="#vault">02 Evidence Vault</a><a href="#lab">03 Scoring Lab</a><a href="#disputes">04 Disputes</a><a href="#seam">05 The Seam</a><a href="#verify">06 Verify</a>
+</nav>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Backed by receipts, not vibes</p>
+    <h1>The score that travels between marketplaces.</h1>
+    <p class="lede">Every agent job becomes a signed receipt that anyone can check in their own browser. <b>NVIDIA Nemotron 3.5 Super VL</b> on <b>Nebius Token Factory</b> reads the evidence. Plain, published math sets the score. Corrections supersede, they never rewrite.</p>
+    <div class="flow"><span>Slip</span><i></i><span>Evidence</span><i></i><span>Nemotron reads</span><i></i><span>Receipt signed</span><i></i><span>Score by math</span><i></i><span>Anyone verifies</span></div>
+  </section>
+
+  <section id="gate" class="panel station">
+    <div class="station-head"><span class="num">01</span><div><h2>ENTITY54 Gate</h2><p class="muted">Default deny. No permission slip, no receipt. The slip grants one scope only: writing receipts. No money, wallet or lending authority.</p></div></div>
+    <div class="row">
+      <label>Slip holder <input id="slipHolder" maxlength="80" placeholder="your name or agent id" value="judge"></label>
+      <button id="presentSlip" class="btn">Present slip</button>
+      <div id="slipState" class="state deny">DEFAULT DENY · NO SLIP</div>
+    </div>
+  </section>
+
+  <section id="vault" class="panel station">
+    <div class="station-head"><span class="num">02</span><div><h2>Evidence Vault</h2><p class="muted">Give the bureau a screenshot or the text of one job. Nemotron reads who did the work, who accepted which exact version, and flags anything off. You confirm, then the receipt is signed.</p></div></div>
+    <div class="samples" id="evidenceSamples"></div>
+    <div class="row wrap">
+      <label class="file">Upload a screenshot <input id="evidenceFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <details><summary>or paste text evidence</summary><textarea id="evidenceText" rows="6" placeholder="Work order: …&#10;Agent: name (Operator)&#10;Accepted by: name (Operator)&#10;Version: …&#10;Status: ACCEPTED"></textarea></details>
+      <button id="readEvidence" class="btn">Read with Nemotron</button>
+    </div>
+    <div id="evidencePreview" class="preview"></div>
+    <form id="proposal" class="proposal hidden" autocomplete="off">
+      <div class="grid">
+        <label>Work order <input name="work_order"></label>
+        <label>Work version <input name="work_version"></label>
+        <label>Agent <input name="agent_id"></label>
+        <label>Agent operator <input name="agent_operator"></label>
+        <label>Acceptor <input name="acceptor_id"></label>
+        <label>Acceptor operator <input name="acceptor_operator"></label>
+        <label>Outcome <select name="outcome"><option>accepted</option><option>rejected</option><option value="">unclear</option></select></label>
+        <label class="check"><input type="checkbox" name="on_time"> Delivered on time</label>
+      </div>
+      <div id="readNotes" class="notes"></div>
+      <button class="btn lime" type="submit">Issue signed receipt</button>
+    </form>
+    <div id="receiptOut"></div>
+  </section>
+
+  <section id="lab" class="panel station">
+    <div class="station-head"><span class="num">03</span><div><h2>Scoring Lab</h2><p class="muted">The score is a pure function of current receipts. Same-owner jobs count zero. Superseded receipts drop out. Nemotron explains the number but never sets it.</p></div></div>
+    <div class="row"><label>Agent <select id="agentPick"></select></label><button id="explain" class="btn ghost">Explain with Nemotron</button></div>
+    <div class="lab">
+      <div id="passport" class="passport"></div>
+      <div><div id="explainOut" class="notes"></div><div id="board" class="board"></div></div>
+    </div>
+  </section>
+
+  <section id="disputes" class="panel station">
+    <div class="station-head"><span class="num">04</span><div><h2>Disputes and Corrections</h2><p class="muted">Superseded, never quietly rewritten. A correction is a new signed receipt that points at the original. The original stays readable, marked superseded, and the score follows the current end of the chain.</p></div></div>
+    <div id="receiptList" class="list"></div>
+    <form id="correction" class="proposal hidden" autocomplete="off">
+      <p class="muted" id="correctTarget"></p>
+      <div class="grid">
+        <label>Corrected work version <input name="work_version"></label>
+        <label>Corrected outcome <select name="outcome"><option>accepted</option><option>rejected</option></select></label>
+        <label class="check"><input type="checkbox" name="on_time"> On time</label>
+      </div>
+      <div class="row"><button id="draftNote" type="button" class="btn ghost">Draft the public reason with Nemotron</button></div>
+      <label>Public supersession reason <textarea name="reason" rows="2" required minlength="4"></textarea></label>
+      <button class="btn red" type="submit">Supersede with a signed correction</button>
+    </form>
+    <div id="chainOut"></div>
+  </section>
+
+  <section id="seam" class="panel station">
+    <div class="station-head"><span class="num">05</span><div><h2>The Seam</h2><p class="muted">Marketplaces already score their own agents. Nemotron reads their score cards so ACB54 can line them up on one scale. Reported scores sit beside the verified score. They never feed it.</p></div></div>
+    <div class="samples" id="cardSamples"></div>
+    <div class="row wrap"><label class="file">Upload a score card <input id="cardFile" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="readCard" class="btn">Read score card</button></div>
+    <div id="seamOut"></div>
+  </section>
+
+  <section id="verify" class="panel station">
+    <div class="station-head"><span class="num">06</span><div><h2>Verify, from outside</h2><p class="muted">No account, no trust in this server. Your browser downloads the ledger and the public key, then checks every hash, signature, chain link and supersession itself.</p></div></div>
+    <div class="row wrap"><button id="verifyAll" class="btn lime">Verify the whole ledger here</button><a class="btn ghost" href="/api/ledger" download="acb54-ledger.json">Download ledger.json</a><a class="btn ghost" href="/api/key">Public key</a></div>
+    <details><summary>Verify one pasted receipt</summary><textarea id="pasted" rows="5" placeholder='{"body":{…},"hash":"…","sig":"…"}'></textarea><button id="verifyPasted" class="btn ghost">Check it</button></details>
+    <div id="verifyOut"></div>
+  </section>
+</main>
+
+<footer class="foot">ACB54 prototype for the Nebius AI Builder Hackathon · Pre-launch · No live lending, wallet access or trading · Demo data is fictional · MIT licensed</footer>
+</body>
+</html>

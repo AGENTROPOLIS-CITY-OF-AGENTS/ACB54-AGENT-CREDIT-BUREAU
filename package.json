@@ -1,0 +1,14 @@
+{
+  "name": "acb54-agent-credit-bureau",
+  "version": "0.1.0",
+  "description": "ACB54 Agent Credit Bureau: portable agent reputation built on receipts anyone can verify. Evidence is read by NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory; the score is plain math.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "verify": "node bin/verify.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}

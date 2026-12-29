@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main, 'nebius/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Smoke test the server offline
+        run: |
+          ACB54_DATA_DIR=/tmp/acb node scripts/seed.js
+          ACB54_DATA_DIR=/tmp/acb PORT=8054 node server.js & sleep 1
+          curl -fsS localhost:8054/api/health
+          node bin/verify.mjs http://localhost:8054/api/ledger

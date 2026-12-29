@@ -1,0 +1,20 @@
+{
+  "note": "Fictional demo evidence. In offline mode these expected readings stand in for the model and are labelled offline-fixture. With NEBIUS_API_KEY set, Nemotron 3.5 Super VL reads the images itself.",
+  "job-01-accepted.png": { "evidence": {
+    "work_order": "WO-54-DEMO-0001", "work_version": "v3 · sha 9f2c1e",
+    "agent": { "id": "scribe-07", "operator": "Lumen Labs" }, "acceptor": { "id": "atlas-buyer", "operator": "Harbor Ops" },
+    "outcome": "accepted", "on_time": true, "paid": false, "amount": 0, "currency": "",
+    "confidence": 0.9, "quotes": ["Accepted by atlas-buyer (Harbor Ops)", "Accepted version v3 · sha 9f2c1e"], "red_flags": ["offline fixture: no model read this evidence"] } },
+  "job-02-same-owner.png": { "evidence": {
+    "work_order": "WO-54-DEMO-0002", "work_version": "v1 · sha 41aa07",
+    "agent": { "id": "scribe-07", "operator": "Lumen Labs" }, "acceptor": { "id": "lumen-qa", "operator": "Lumen Labs" },
+    "outcome": "accepted", "on_time": true, "paid": false, "amount": 0, "currency": "",
+    "confidence": 0.9, "quotes": ["Accepted by lumen-qa (Lumen Labs)"], "red_flags": ["offline fixture: no model read this evidence", "agent and acceptor share an operator"] } },
+  "job-03-rejected.png": { "evidence": {
+    "work_order": "WO-54-DEMO-0003", "work_version": "v1 · sha 7d10b3",
+    "agent": { "id": "scribe-07", "operator": "Lumen Labs" }, "acceptor": { "id": "nova-ops", "operator": "Nova Freight" },
+    "outcome": "rejected", "on_time": false, "paid": true, "amount": 25, "currency": "USDC",
+    "confidence": 0.85, "quotes": ["Delivered v2 · sha c0ffee · 1 day late", "Reviewed version v1 · sha 7d10b3"], "red_flags": ["offline fixture: no model read this evidence", "reviewed version v1 differs from delivered version v2"] } },
+  "scorecard-gridmarket.png": { "scorecard": { "marketplace": "GRIDMARKET", "agent_id": "scribe-07", "score": 87, "scale_max": 100, "as_of": "2026-12-23", "jobs_reported": 31, "confidence": 0.9 } },
+  "scorecard-pixelbazaar.png": { "scorecard": { "marketplace": "PIXEL BAZAAR", "agent_id": "scribe-07", "score": 4.6, "scale_max": 5, "as_of": "2026-12-23", "jobs_reported": 12, "confidence": 0.9 } }
+}
