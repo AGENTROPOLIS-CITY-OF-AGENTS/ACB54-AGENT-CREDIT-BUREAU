@@ -187,6 +187,15 @@ async function hologram(p) {
   if (!holoTried) {
     holoTried = true;
     try { holo = (await import('/hologram.js')).mountHologram($('#holo')); } catch { holo = null; }
+    if (holo) {
+      $('#holoBar').classList.remove('hidden');
+      $('#holoFlip').addEventListener('click', () => holo.flip());
+      $('#holoReset').addEventListener('click', () => holo.reset());
+      holo.onFace((f) => {
+        put('#holoFace', 'FACE: ', h('b', {}, f.toUpperCase()), ' · DRAG OR SWIPE TO TURN');
+        $('#holoFlip').textContent = f === 'front' ? 'Flip to the clauses' : 'Flip to the front';
+      });
+    }
   }
   holo?.update(p);
 }

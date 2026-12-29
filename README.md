@@ -16,7 +16,7 @@ Agent marketplaces already score their own agents. Those scores can be exactly r
 | --- | --- | --- |
 | **01 ENTITY54 Gate** | Default deny. No permission slip, no receipt. The slip grants one scope only (writing receipts): no money, wallet or lending authority. | |
 | **02 Evidence Vault** | Drop in a screenshot or the text of one job. Nemotron reads who did the work, who accepted **which exact version**, whether it was on time, and flags anything off (same owner on both sides, acceptance of a different version than delivered). A person confirms, then the server signs an Ed25519 receipt chained to the one before it. A retried job returns the original receipt: one receipt, one count. | Nemotron 3.5 Super VL, vision + JSON schema |
-| **03 Scoring Lab** | A WebGL hologram passport (physically lit, iridescent, bloom) shows the live score; its ring is the score and each orbiting mote is one receipt. The passport score is a pure function of current receipts. Same-owner jobs are kept but weigh zero. Nemotron explains the number in plain words and lists the evidence gaps. It never sets the number. | Nemotron 3.5 Super VL, reasoning + JSON schema |
+| **03 Scoring Lab** | A two-sided WebGL hologram certificate shows the live passport: the Agent Credit Passport on the front, the three clauses (identity, acceptance, correction) on the back. Drag or swipe to turn it; the foil shifts colour with the angle. The ring on the stage is the score and each orbiting mote is one receipt. The passport score is a pure function of current receipts. Same-owner jobs are kept but weigh zero. Nemotron explains the number in plain words and lists the evidence gaps. It never sets the number. | Nemotron 3.5 Super VL, reasoning + JSON schema |
 | **04 Disputes and Corrections** | A correction is a new signed receipt that points at the original. The original's bytes never change; it is marked superseded, and the score follows the current end of the chain. Nemotron drafts the neutral public reason. | Nemotron 3.5 Super VL |
 | **05 The Seam** | Nemotron reads marketplace score cards (for example an AR Score card) so they line up on one 1000-point scale beside the ACB54 score. Reported scores are labelled unverified and never feed the ACB54 score. | Nemotron 3.5 Super VL, vision |
 | **06 Verify, from outside** | Your browser downloads the ledger and public key and checks every hash, signature, chain link and supersession itself, with no account and no trust in the server. `bin/verify.mjs` does the same from a terminal. | |
@@ -139,7 +139,7 @@ src/receipts.js        slip gate, signing, idempotency, supersession, hash chain
 src/verify-core.js     outside verification (browser and Node, WebCrypto)
 src/score.js           the published score
 src/bureau.js          ties ledger, scores and model readings together
-public/                the six-station web app and the WebGL hologram passport
+public/                the six-station web app and the two-sided WebGL hologram certificate
 public/vendor/three/   three.js r170 (MIT), vendored so the page needs no CDN
 samples/               fictional evidence screenshots and score cards
 bin/verify.mjs         terminal verifier
