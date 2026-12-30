@@ -94,7 +94,7 @@ export class Bureau {
   passport(agentId) {
     const p = scoreAgent(agentId, this.ledger.entries, (id) => this.ledger.status(id));
     const reported = this.reported.filter((r) => r.agent_id === agentId);
-    return { ...p, reported, issued_by: this.key.keyId, note: 'Prototype. Not an underwriting decision. Reported marketplace scores are shown beside the ACB54 score and never feed it.' };
+    return { ...p, reported, issued_by: this.key.keyId, note: 'Demo v2. Not an underwriting decision; operator identity and economic events are not independently attested. Reported scores never feed the demo score.' };
   }
 
   async explain(agentId) {
@@ -108,8 +108,8 @@ export class Bureau {
 
   #evidence(e) {
     const known = e && typeof e.sha256 === 'string' ? this.readings.get(e.sha256) : null;
-    if (known) return { ...known, confirmed_by_human: true };
-    return { sha256: null, kind: 'manual', extracted_by: { provider: 'manual', model: null, request_id: null }, confirmed_by_human: true };
+    if (known) return { ...known, confirmed_by_human: false, confirmation_status: 'client_asserted' };
+    return { sha256: null, kind: 'manual', extracted_by: { provider: 'manual', model: null, request_id: null }, confirmed_by_human: false, confirmation_status: 'client_asserted' };
   }
 
   agents() {

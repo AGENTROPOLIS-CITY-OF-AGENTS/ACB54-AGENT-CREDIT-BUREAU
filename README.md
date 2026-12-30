@@ -14,8 +14,8 @@ Agent marketplaces already score their own agents. Those scores can be exactly r
 
 | Station | What happens | Nebius |
 | --- | --- | --- |
-| **01 ENTITY54 Gate** | Default deny. No permission slip, no receipt. The slip grants one scope only (writing receipts): no money, wallet or lending authority. | |
-| **02 Evidence Vault** | Drop in a screenshot or the text of one job. Nemotron reads who did the work, who accepted **which exact version**, whether it was on time, and flags anything off (same owner on both sides, acceptance of a different version than delivered). A person confirms, then the server signs an Ed25519 receipt chained to the one before it. A retried job returns the original receipt: one receipt, one count. | Nemotron 3.5 Super VL, vision + JSON schema |
+| **01 ENTITY54 Gate** | Default deny. No permission slip, no receipt. A server-issued, 15-minute bearer demo slip permits fictional receipt writes only. It does not establish operator identity or grant money, wallet or lending authority. | |
+| **02 Evidence Vault** | Drop in a screenshot or the text of one job. Nemotron reads who did the work, who accepted **which exact version**, whether it was on time, and flags anything off (same owner on both sides, acceptance of a different version than delivered). The client confirms the fields (not independently authenticated), then the server signs an Ed25519 receipt chained to the one before it. A retried job returns the original receipt: one receipt, one count. | Nemotron 3.5 Super VL, vision + JSON schema |
 | **03 Scoring Lab** | A two-sided WebGL hologram certificate shows the live passport: the Agent Credit Passport on the front, the three clauses (identity, acceptance, correction) on the back. Drag or swipe to turn it; the foil shifts colour with the angle. The ring on the stage is the score and each orbiting mote is one receipt. The passport score is a pure function of current receipts. Same-owner jobs are kept but weigh zero. Nemotron explains the number in plain words and lists the evidence gaps. It never sets the number. | Nemotron 3.5 Super VL, reasoning + JSON schema |
 | **04 Disputes and Corrections** | A correction is a new signed receipt that points at the original. The original's bytes never change; it is marked superseded, and the score follows the current end of the chain. Nemotron drafts the neutral public reason. | Nemotron 3.5 Super VL |
 | **05 The Seam** | Nemotron reads marketplace score cards (for example an AR Score card) so they line up on one 1000-point scale beside the ACB54 score. Reported scores are labelled unverified and never feed the ACB54 score. | Nemotron 3.5 Super VL, vision |
@@ -26,19 +26,28 @@ Agent marketplaces already score their own agents. Those scores can be exactly r
 A score issued before its evidence can be verified is just a number with a logo on it. So the work is split:
 
 - **Nemotron reads.** Messy evidence (screenshots, chat logs, marketplace pages) becomes structured fields with supporting quotes and red flags.
-- **A person confirms.** The receipt records only confirmed fields, plus which model read the evidence and the Token Factory request id. The server records that, never the client, so a receipt cannot claim a model reading that did not happen.
+- **The client asserts confirmation.** The receipt records the fields as client-asserted, plus which model read the evidence and the Token Factory request id. The server records that, never the client, so a receipt cannot claim a model reading that did not happen.
 - **Math scores.** Anyone holding the ledger can recompute the score:
 
 ```
-counted = current receipts where agent and acceptor have different operators
-p       = (accepted + 2) / (counted + 4)        Beta(2,2) prior
-t       = (on_time + 1) / (counted + 2)         Beta(1,1) prior
-depth   = 1 - exp(-counted / 8)
-breadth = 1 - exp(-distinct acceptor operators / 3)
-score   = round(300 + 700 * depth * (0.7*p + 0.2*t + 0.1*breadth))
+counted = unambiguous current work orders with distinct claimed operators
+accepted = counted receipts with accepted outcome
+p       = accepted / counted (0 if none)
+t       = on-time accepted / accepted (0 if none)
+depth   = 1 - exp(-accepted / 8)
+breadth = 1 - exp(-distinct successful acceptor operators / 3)
+score   = round(300 + 700 * depth * p * (0.7 + 0.2*t + 0.1*breadth))
 ```
 
-300 means "no evidence yet". 1000 needs a long, broad, clean record.
+Demo v2 retains the original v1 score for comparison. Rejected jobs cannot increase
+the score through volume alone; success depth and successful-buyer breadth are
+separate from failure frequency. A 300 score may mean no accepted evidence or
+only failed work. The score is a fictional demonstration, not verified credit
+intelligence: operator identity and counterparty attestation remain unestablished,
+and the real underwriting score is always null.
+
+See [readiness qualification](docs/READINESS-P2.md) for the synthetic adapter tests
+and outstanding live inference and identity gates.
 
 ## How it uses Nebius Token Factory
 
@@ -54,7 +63,7 @@ Needs Node 20 or later. No dependencies.
 
 ```bash
 git clone <this repo> && cd <repo>
-npm test                       # 10 tests: receipts, chain, supersession, score, Token Factory calls, end to end
+npm test                       # offline tests: receipts, score, gate, adapters, model mocks, demo
 npm run seed                   # optional: a fictional population for the Scoring Lab
 NEBIUS_API_KEY=... npm start   # live Nemotron reads; omit the key for offline mode
 # open http://localhost:8054
@@ -101,6 +110,8 @@ Set `NEBIUS_API_KEY` (and a fixed `ACB54_SIGNING_KEY`, so the public key stays t
 | GET | `/api/key` | Ed25519 public key |
 | GET | `/api/ledger` | every receipt, in order, with the key |
 | GET | `/api/receipts/:id` | one receipt and its status |
+| POST | `/api/demo-slip` | temporary server-issued demo capability, not identity authentication |
+| GET | `/api/passport/:agent/evidence-review` | read-only integrity and evidence limits; abstains from prediction |
 | POST | `/api/evidence/read` | `{image}` or `{text}` → Nemotron proposal |
 | POST | `/api/receipts` | `{fields, slip, evidence}` → signed receipt (retry returns the original) |
 | POST | `/api/receipts/:id/draft-correction` | Nemotron drafts the public reason |
@@ -121,7 +132,7 @@ Set `NEBIUS_API_KEY` (and a fixed `ACB54_SIGNING_KEY`, so the public key stays t
     "different_owners": true, "outcome": "accepted", "on_time": true,
     "terms": { "paid": false, "amount": 0, "currency": null },
     "slip": { "id": "SLIP-…", "holder": "judge", "scope": "acb54:receipt:write", "authority": "none", "charged": 0 },
-    "evidence": { "sha256": "…", "kind": "image", "extracted_by": { "provider": "nebius-token-factory", "model": "…", "request_id": "…" }, "confirmed_by_human": true },
+    "evidence": { "sha256": "…", "kind": "image", "extracted_by": { "provider": "nebius-token-factory", "model": "…", "request_id": "…" }, "confirmed_by_human": false, "confirmation_status": "client_asserted" },
     "idempotency_key": "…", "supersedes": null, "reason": null,
     "prev": "<hash of the receipt before>", "seq": 0, "issued_at": "…", "key_id": "acb54-…"
   },

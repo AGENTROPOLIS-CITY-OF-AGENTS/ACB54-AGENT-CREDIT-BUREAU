@@ -13,7 +13,7 @@ test('end to end in offline mode: read, issue, retry, correct, compare, verify',
   const base = `http://127.0.0.1:${srv.address().port}`;
   const post = (p, b) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
   const get = (p) => fetch(base + p).then((r) => r.json());
-  const slip = { holder: 'judge', scope: 'acb54:receipt:write' };
+  const slip = (await post('/api/demo-slip', {holder:'judge'})).body;
 
   const read = await post('/api/evidence/read', { image: sampleDataUrl('job-01-accepted.png') });
   assert.equal(read.status, 200);
