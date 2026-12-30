@@ -34,6 +34,17 @@ body{min-height:100vh;min-height:100dvh}
 @media (max-width:640px){.hint{display:none}}
 #fallback{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:8;background:#000}
 #fallback p{font:600 14px/1.5 var(--mono);color:var(--ink)}
-#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:7;background:#000;transition:opacity .6s}
-#loading div{font:700 12px/1 var(--mono);letter-spacing:.3em;color:var(--cyan)}
-body.ready #loading{opacity:0;pointer-events:none}
+#boot{position:fixed;inset:0;z-index:7;background:#000;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 22px 28px;transition:opacity .6s}
+#boot .in{max-width:520px;margin:0 auto}
+#boot .k{font:700 12px/1 var(--mono);letter-spacing:.3em;color:var(--cyan)}
+#boot h1{font:800 26px/1.15 var(--sans);letter-spacing:.04em;color:var(--ink);margin:14px 0 10px}
+#boot h1 b{color:var(--red)}
+#boot p{font:400 15px/1.55 var(--sans);color:#c9d3da;margin:0 0 10px}
+#boot ol{list-style:none;margin:18px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:2px solid var(--cyan);background:#03080b;font:500 12px/1.6 var(--mono);color:var(--muted)}
+#boot ol li::before{content:"\203a  ";color:var(--cyan)}
+#boot ol li.err{color:#ff6b78}
+#boot ol li.err::before{color:var(--red)}
+#boot .act{display:none;gap:10px;flex-wrap:wrap;margin-top:16px}
+#boot.failed .act{display:flex}
+#boot .act button{border:1px solid var(--cyan);background:#001418;color:var(--cyan);font:700 12px/1 var(--mono);letter-spacing:.14em;padding:12px 14px;cursor:pointer}
+body.ready #boot{opacity:0;pointer-events:none}

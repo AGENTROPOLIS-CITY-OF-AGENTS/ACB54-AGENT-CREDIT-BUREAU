@@ -14,26 +14,32 @@
   "use strict";
   var THREE = window.THREE;
   var stage = document.getElementById("stage");
-  function fail(msg) { document.body.classList.add("no3d", "ready"); var f = document.getElementById("fallback"); if (f) { f.hidden = false; f.querySelector("p").textContent = msg; } }
-  setTimeout(function () { if (!document.body.classList.contains("ready")) fail("The 3D world is taking too long to start on this device. Please send a screenshot of this."); }, 20000);
-  window.addEventListener("error", function (e) { if (!document.body.classList.contains("ready")) fail("The 3D world could not start: " + (e.message || "script error") + ". Please send a screenshot of this."); });
-  if (!THREE || !stage) { fail("This preview needs WebGL."); return; }
+  var BOOT = window.ACB54_BOOT || { log: function () {}, fail: function (m) { var f = document.getElementById("fallback"); if (f) { f.hidden = false; f.querySelector("p").textContent = m; } }, ready: function () { document.body.classList.add("ready"); } };
+  function fail(msg) { BOOT.fail(msg); }
+  if (!THREE || !stage) { fail("The 3D engine did not load."); return; }
 
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   var HIGH = !(coarse || Math.min(screen.width, screen.height) < 700);
+  /* LITE: phones and tablets, or ?lite. No shadows, no post-processing, pixel ratio 1. */
+  var LITE = !HIGH || /[?&#]lite\b/.test(location.search + location.hash) || window.ACB54_LITE === true;
+  if (/[?&#]full\b/.test(location.search + location.hash)) LITE = false;
+  BOOT.log("Device: " + (coarse ? "touch" : "mouse") + ", " + (LITE ? "light" : "full") + " graphics");
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ================= renderer, scene, camera ================= */
   var renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); }
-  catch (e) { fail("WebGL is not available in this browser."); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, HIGH ? 1.6 : 1.25));
+  try { renderer = new THREE.WebGLRenderer({ antialias: LITE, powerPreference: LITE ? "default" : "high-performance" }); }
+  catch (e) { fail("WebGL is not available in this browser" + (e && e.message ? " (" + e.message + ")" : "") + "."); return; }
+  try { var gl = renderer.getContext(), dbg = gl.getExtension("WEBGL_debug_renderer_info"); BOOT.log("WebGL " + (renderer.capabilities.isWebGL2 ? "2" : "1") + (dbg ? ", " + gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "")); } catch (e) {}
+  renderer.domElement.addEventListener("webglcontextlost", function (e) { e.preventDefault(); fail("The phone's graphics chip stopped the 3D view (WebGL context lost). Try again in light mode."); }, false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LITE ? 1 : 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !LITE;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
+  BOOT.log("Building the district");
   var ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x020306);
@@ -624,10 +630,11 @@
   var avMat = new THREE.PointsMaterial({ color: 0xff2a3c, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }); scene.add(new THREE.Points(avG, avMat));
 
   flush();
+  BOOT.log("District built");
 
   /* ================= post: bloom, grain, vignette ================= */
   var composer = null, bloom = null;
-  try {
+  if (!LITE) try {
     var rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: HIGH ? 4 : 0 });
     composer = new THREE.EffectComposer(renderer, rt); composer.addPass(new THREE.RenderPass(scene, camera));
     bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.5, 0.82); composer.addPass(bloom);
@@ -762,8 +769,14 @@
     avMat.opacity = 0.25 + 0.75 * Math.max(0, Math.sin(elapsed * 2.1));
     if (composer) { composer.grade.uniforms.t.value = elapsed % 100; composer.render(); } else renderer.render(scene, camera);
   }
-  resize(); loadPeople(); goStop("street"); tween = null; me.x = 0; me.z = 26; me.yaw = 0; me.pitch = 0.12;
-  document.body.classList.add("ready");
-  requestAnimationFrame(frame);
+  resize(); goStop("street"); tween = null; me.x = 0; me.z = 26; me.yaw = 0; me.pitch = 0.12;
+  BOOT.log("Drawing the first frame");
+  requestAnimationFrame(function () {
+    try { updateWalker(0); if (composer) composer.render(); else renderer.render(scene, camera); }
+    catch (e) { if (composer) { composer = null; BOOT.log("Effects off: " + e.message); try { renderer.render(scene, camera); } catch (e2) { fail("The 3D view could not draw: " + e2.message); return; } } else { fail("The 3D view could not draw: " + e.message); return; } }
+    var glc = renderer.getContext && renderer.getContext();
+    if (glc && glc.isContextLost && glc.isContextLost()) { fail("The phone's graphics chip stopped the 3D view."); return; }
+    BOOT.ready(); requestAnimationFrame(frame); setTimeout(loadPeople, 300);
+  });
   window.ACB54_WORLD = { goStop: goStop, allow: allowGate, me: me, hero: function () { return hero; }, people: function () { return people.length; }, solids: solids.length };
 })();

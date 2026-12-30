@@ -64,8 +64,11 @@ test('the 3D world is served with its model and no inline styles', async (t) => 
   const page = await fetch(base + '/world/');
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.ok(html.includes('world.js') && !/<style|style=/.test(html), 'world page keeps the CSP: no inline styles');
-  for (const f of ['world.js', 'world.css', 'three-bundle.js']) assert.equal((await fetch(base + '/world/' + f)).status, 200, f);
+  assert.ok(html.includes('boot.js') && !/<style|style=/.test(html), 'world page keeps the CSP: no inline styles');
+  assert.ok(!/<script>/.test(html), 'world page keeps the CSP: no inline scripts');
+  assert.ok(/id="boot"[\s\S]*Agent Credit Bureau/.test(html), 'plain-HTML start screen shows before any script runs');
+  for (const f of ['boot.js', 'world.js', 'world.css', 'three-bundle.js']) assert.equal((await fetch(base + '/world/' + f)).status, 200, f);
+  assert.ok((await (await fetch(base + '/world/boot.js')).text()).includes('world.js'), 'boot.js loads the world');
   const glb = await fetch(base + '/world/ual-human.glb');
   assert.equal(glb.status, 200);
   assert.equal(glb.headers.get('content-type'), 'model/gltf-binary');
