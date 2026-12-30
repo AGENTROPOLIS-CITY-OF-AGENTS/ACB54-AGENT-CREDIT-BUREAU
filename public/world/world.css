@@ -31,7 +31,13 @@ body{min-height:100vh;min-height:100dvh}
 .hint{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));font:500 11px/1.5 var(--mono);color:var(--muted);text-align:right;letter-spacing:.06em;pointer-events:none;z-index:3}
 #joy{position:fixed;left:22px;bottom:calc(82px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;border:1px solid rgba(0,217,239,.35);background:rgba(0,0,0,.35);display:none;z-index:3;touch-action:none}
 #joy span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(0,217,239,.25);border:1px solid var(--cyan)}
-@media (pointer:coarse){#joy{display:block}.hint .keys{display:none}#info{top:auto;bottom:calc(206px + env(safe-area-inset-bottom))}}
+@media (pointer:coarse){#joy{display:block;width:92px;height:92px;left:16px;bottom:calc(70px + env(safe-area-inset-bottom));background:rgba(0,0,0,.18);border-color:rgba(0,217,239,.22)}#joy span{width:36px;height:36px;margin:-18px;background:rgba(0,217,239,.16)}.hint .keys{display:none}
+.brand{top:max(10px,env(safe-area-inset-top));left:12px;gap:8px}.brand b{font-size:12px}.brand i{width:18px}.brand span{font-size:9px}
+#info{left:12px;right:auto;top:max(34px,calc(env(safe-area-inset-top) + 28px));bottom:auto;width:min(300px,calc(100vw - 24px));padding:9px 12px;background:rgba(4,7,10,.55)}
+#info h2{font-size:11px;letter-spacing:.18em}#info p{font-size:12.5px;line-height:1.45;margin-top:6px}#info small{font-size:9.5px;margin-top:6px}#info .close{top:3px;right:3px}
+#info.closed small{display:none}
+#stops{padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:5px}#stops button{font-size:10.5px;padding:9px 11px;letter-spacing:.1em}
+#prompt{bottom:calc(172px + env(safe-area-inset-bottom));padding:9px 10px 9px 12px;gap:10px}#prompt p{font-size:10.5px}#allow{font-size:10.5px;padding:8px 10px}}
 @media (max-width:640px){.hint{display:none}}
 #fallback{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:8;background:#000}
 #fallback p{font:600 14px/1.5 var(--mono);color:var(--ink)}

@@ -729,11 +729,16 @@
     order.forEach(function (id) { var b = document.createElement("button"); b.type = "button"; b.textContent = STOPS[id].label; b.dataset.id = id; b.addEventListener("click", function () { goStop(id); }); chips.appendChild(b); });
     document.getElementById("allow").addEventListener("click", function () { allowGate(); });
     var api = { prompting: false };
-    api.info = function (s) { it.textContent = s.title; ix.textContent = s.text; info.classList.remove("closed"); };
+    var infoTimer = 0, pinned = false;
+    api.info = function (s) {
+      it.textContent = s.title; ix.textContent = s.text; info.classList.remove("closed");
+      /* phones: show the text for a few seconds, then fold to one line so the world stays clear */
+      clearTimeout(infoTimer); if (coarse && !pinned) infoTimer = setTimeout(function () { info.classList.add("closed"); }, 6500);
+    };
     api.active = function (id) { Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"); }); };
     api.prompt = function (on) { if (gateAllowed) on = false; if (on === api.prompting) return; api.prompting = on; prompt.hidden = !on; if (on) api.info(STOPS.gate); };
     var tt = 0; api.toast = function (msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(function () { toastEl.hidden = true; }, 4200); };
-    info.querySelector(".close").addEventListener("click", function () { info.classList.toggle("closed"); });
+    info.querySelector(".close").addEventListener("click", function () { clearTimeout(infoTimer); info.classList.toggle("closed"); pinned = !info.classList.contains("closed"); });
     /* touch joystick */
     var pad = document.getElementById("joy"), knob = pad.querySelector("span"), jid = null;
     pad.addEventListener("pointerdown", function (e) { jid = e.pointerId; pad.setPointerCapture(jid); move(e); });
