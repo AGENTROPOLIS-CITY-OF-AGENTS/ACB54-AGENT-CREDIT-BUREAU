@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Bureau } from './src/bureau.js';
 import { TokenFactory } from './src/tokenfactory.js';
+import { reviewEvidence } from './src/evidence-review.js';
 import { loadSamples } from './scripts/samples.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,7 @@ export function createServer({ bureau, dailyCap = DAILY_CAP } = {}) {
       return { entry: e, status: bureau.ledger.status(m[1]) };
     }],
     ['GET', /^\/api\/agents$/, () => ({ agents: bureau.agents() })],
+    ['GET', /^\/api\/passport\/([\w.:@-]+)\/evidence-review$/, (_r, m) => reviewEvidence(decodeURIComponent(m[1]), bureau.ledger.entries, bureau.key.publicKeyRaw)],
     ['GET', /^\/api\/passport\/([\w.:@-]+)$/, (_r, m) => bureau.passport(decodeURIComponent(m[1]))],
     ['POST', /^\/api\/evidence\/read$/, async (req, _m, body) => { gate(req); return bureau.readEvidence(body); }],
     ['POST', /^\/api\/scorecards\/read$/, async (req, _m, body) => { gate(req); return bureau.readScorecard(body); }],
