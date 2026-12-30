@@ -11,6 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Bureau } from './src/bureau.js';
 import { TokenFactory } from './src/tokenfactory.js';
+import { DemoGate } from './src/demo-gate.js';
+import { reviewEvidence } from './src/evidence-review.js';
 import { loadSamples } from './scripts/samples.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +22,7 @@ const MAX_BODY = 6_000_000;
 
 export function createServer({ bureau, dailyCap = DAILY_CAP } = {}) {
   const hits = new Map();
+  const demoGate = new DemoGate();
   let day = today();
   let modelCalls = 0;
 
@@ -44,19 +47,27 @@ export function createServer({ bureau, dailyCap = DAILY_CAP } = {}) {
       return { entry: e, status: bureau.ledger.status(m[1]) };
     }],
     ['GET', /^\/api\/agents$/, () => ({ agents: bureau.agents() })],
+    ['GET', /^\/api\/passport\/([\w.:@-]+)\/evidence-review$/, (_r, m) => reviewEvidence(decodeURIComponent(m[1]), bureau.ledger.entries, bureau.key.publicKeyRaw)],
     ['GET', /^\/api\/passport\/([\w.:@-]+)$/, (_r, m) => bureau.passport(decodeURIComponent(m[1]))],
+    ['POST', /^\/api\/demo-slip$/, (_req, _m, body) => { const slip=demoGate.issue(body.holder); if(!slip) throw status(400,'invalid holder or demo capacity reached'); return slip; }],
     ['POST', /^\/api\/evidence\/read$/, async (req, _m, body) => { gate(req); return bureau.readEvidence(body); }],
     ['POST', /^\/api\/scorecards\/read$/, async (req, _m, body) => { gate(req); return bureau.readScorecard(body); }],
     ['POST', /^\/api\/passport\/([\w.:@-]+)\/explain$/, async (req, m) => { gate(req); return bureau.explain(decodeURIComponent(m[1])); }],
-    ['POST', /^\/api\/receipts$/, async (_req, _m, body) => wrap(bureau.issue(body.fields || {}, body.slip, body.evidence))],
+    ['POST', /^\/api\/receipts$/, async (_req, _m, body) => wrap(bureau.issue(body.fields || {}, checkedSlip(body.slip), body.evidence))],
     ['POST', /^\/api\/receipts\/([A-Z0-9-]+)\/draft-correction$/, async (req, m, body) => {
       gate(req);
       const d = await bureau.draftCorrection(m[1], body.fields || {});
       if (!d) throw status(404, 'no such receipt');
       return d;
     }],
-    ['POST', /^\/api\/receipts\/([A-Z0-9-]+)\/supersede$/, async (_req, m, body) => wrap(bureau.supersede(m[1], body.fields || {}, body.reason, body.slip, body.evidence))],
+    ['POST', /^\/api\/receipts\/([A-Z0-9-]+)\/supersede$/, async (_req, m, body) => wrap(bureau.supersede(m[1], body.fields || {}, body.reason, checkedSlip(body.slip), body.evidence))],
   ];
+
+  function checkedSlip(input) {
+    const slip = demoGate.validate(input);
+    if(!slip) throw status(403,'DEFAULT DENY: missing, expired or invalid server-issued demo slip');
+    return slip;
+  }
 
   function gate(req) {
     const why = allowModelCall(req.socket.remoteAddress || 'unknown');

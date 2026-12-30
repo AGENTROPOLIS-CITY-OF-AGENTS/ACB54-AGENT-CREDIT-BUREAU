@@ -49,13 +49,14 @@ async function loadMode() {
 }
 
 // ---------- Gate ----------
-$('#presentSlip').addEventListener('click', () => {
+$('#presentSlip').addEventListener('click', ev => busy(ev.currentTarget, async () => {
+  state.slip = null;
   const holder = $('#slipHolder').value.trim();
-  if (!holder) return put('#slipState', 'DEFAULT DENY · NAME THE HOLDER');
-  state.slip = { holder, scope: 'acb54:receipt:write' };
-  const el = put('#slipState', `SLIP CHECKED · ${holder} · SCOPE receipt:write · AUTHORITY none · $0`);
+  if (!holder) throw new Error('DEFAULT DENY · NAME THE HOLDER');
+  state.slip = await api('/api/demo-slip', { holder });
+  const el = put('#slipState', `SERVER DEMO SLIP · ${holder} · IDENTITY UNVERIFIED · 15 MIN · AUTHORITY none · $0`);
   el.className = 'state ok';
-});
+}, '#slipState'));
 
 // ---------- Samples ----------
 const EVIDENCE = [
@@ -216,7 +217,7 @@ async function showPassport(agent) {
       h('dt', {}, 'p · t · depth · breadth'), h('dd', {}, `${p.factors.p} · ${p.factors.t} · ${p.factors.depth} · ${p.factors.breadth}`),
     ),
     h('div', { class: 'formula' }, p.formula),
-    h('div', { class: 'formula' }, 'Prototype. Not an underwriting decision.'),
+    h('div', { class: 'formula' }, 'Demo v2 · operator identity unverified · no underwriting score.'),
   );
   put('#explainOut');
   renderDisputes(agent);
@@ -292,7 +293,7 @@ function renderSeam(p) {
   if (!p.reported?.length) return put('#seamOut', h('p', { class: 'muted' }, `No marketplace cards read for ${p.agent} yet.`));
   put('#seamOut', h('table', { class: 'seam' },
     h('tr', {}, h('th', {}, 'Source'), h('th', {}, 'As reported'), h('th', {}, 'On 1000'), h('th', {}, ''), h('th', {}, 'Status')),
-    h('tr', {}, h('td', {}, 'ACB54'), h('td', {}, `${p.inputs.counted} verified receipts`), h('td', { class: 'num' }, p.score), h('td', {}, bar(p.score)), h('td', {}, h('span', { class: 'badge ok' }, 'VERIFIED RECEIPTS'))),
+    h('tr', {}, h('td', {}, 'ACB54'), h('td', {}, `${p.inputs.counted} bureau-signed receipts`), h('td', { class: 'num' }, p.score), h('td', {}, bar(p.score)), h('td', {}, h('span', { class: 'badge ok' }, 'DEMO · BUREAU-SIGNED'))),
     ...p.reported.map((r) => h('tr', {}, h('td', {}, r.marketplace), h('td', {}, `${r.score} / ${r.scale_max} · ${r.jobs_reported} jobs · ${r.as_of}`), h('td', { class: 'num' }, r.normalized_1000), h('td', {}, bar(r.normalized_1000, 'rep')), h('td', {}, h('span', { class: 'badge warn' }, 'REPORTED · UNVERIFIED')))),
   ), h('p', { class: 'muted' }, 'A gap between a marketplace number and ACB54 is the point: only the receipts can be checked from outside.'));
 }

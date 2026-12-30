@@ -1,0 +1,188 @@
+{
+  "authority": "none",
+  "mean": {
+    "jepa_candidate": {
+      "calibration_bound": 0.2998944041433778,
+      "hidden_shift_coverage": 0.0512,
+      "hidden_shift_mse": 0.21539529600596086,
+      "test_coverage": 0.8976000000000001,
+      "test_mse": 0.023701471492377262,
+      "validation_mse": 0.023870293396085544
+    },
+    "linear": {
+      "calibration_bound": 0.09193547257930262,
+      "hidden_shift_coverage": 0.004,
+      "hidden_shift_mse": 0.12729759374137228,
+      "test_coverage": 0.9264000000000001,
+      "test_mse": 0.0017476264209830526,
+      "validation_mse": 0.0018067547516504474
+    },
+    "persistence": {
+      "calibration_bound": 0.19375890939898505,
+      "hidden_shift_coverage": 0.02,
+      "hidden_shift_mse": 0.1644403108825449,
+      "test_coverage": 0.9144,
+      "test_mse": 0.009091728348779523,
+      "validation_mse": 0.009464462720604222
+    }
+  },
+  "production_eligible": false,
+  "seed_results": [
+    {
+      "models": {
+        "jepa_candidate": {
+          "calibration_bound": 0.2736689243047721,
+          "hidden_shift_coverage": 0.044,
+          "hidden_shift_mse": 0.22330200831054106,
+          "test_coverage": 0.9,
+          "test_mse": 0.017999847108428224,
+          "validation_mse": 0.019698952549903122
+        },
+        "linear": {
+          "calibration_bound": 0.09024513134849582,
+          "hidden_shift_coverage": 0.004,
+          "hidden_shift_mse": 0.13216278561655853,
+          "test_coverage": 0.936,
+          "test_mse": 0.0017420633071846426,
+          "validation_mse": 0.001671379194291625
+        },
+        "persistence": {
+          "calibration_bound": 0.18713733270300487,
+          "hidden_shift_coverage": 0.028,
+          "hidden_shift_mse": 0.17088068915020524,
+          "test_coverage": 0.908,
+          "test_mse": 0.008532919418918934,
+          "validation_mse": 0.009440898562413194
+        }
+      },
+      "seed": 41,
+      "target_latent_rank": 3,
+      "validation_selected": "linear"
+    },
+    {
+      "models": {
+        "jepa_candidate": {
+          "calibration_bound": 0.4034119569601414,
+          "hidden_shift_coverage": 0.1,
+          "hidden_shift_mse": 0.25915343489779796,
+          "test_coverage": 0.884,
+          "test_mse": 0.04846074008143537,
+          "validation_mse": 0.051719405943450474
+        },
+        "linear": {
+          "calibration_bound": 0.09124436043707651,
+          "hidden_shift_coverage": 0.0,
+          "hidden_shift_mse": 0.12470751661165491,
+          "test_coverage": 0.932,
+          "test_mse": 0.0016325035604158025,
+          "validation_mse": 0.0019286396176229435
+        },
+        "persistence": {
+          "calibration_bound": 0.189584526667951,
+          "hidden_shift_coverage": 0.008,
+          "hidden_shift_mse": 0.1617864817030796,
+          "test_coverage": 0.908,
+          "test_mse": 0.009324528342593901,
+          "validation_mse": 0.01016707163247941
+        }
+      },
+      "seed": 73,
+      "target_latent_rank": 3,
+      "validation_selected": "linear"
+    },
+    {
+      "models": {
+        "jepa_candidate": {
+          "calibration_bound": 0.23810571150844273,
+          "hidden_shift_coverage": 0.032,
+          "hidden_shift_mse": 0.18895770036077997,
+          "test_coverage": 0.884,
+          "test_mse": 0.014107544410304816,
+          "validation_mse": 0.014267319927879413
+        },
+        "linear": {
+          "calibration_bound": 0.09364546981998967,
+          "hidden_shift_coverage": 0.008,
+          "hidden_shift_mse": 0.12455966246476854,
+          "test_coverage": 0.936,
+          "test_mse": 0.0016889914725598896,
+          "validation_mse": 0.00183839867588377
+        },
+        "persistence": {
+          "calibration_bound": 0.2029458498203923,
+          "hidden_shift_coverage": 0.032,
+          "hidden_shift_mse": 0.1633699786294243,
+          "test_coverage": 0.924,
+          "test_mse": 0.0090524345852939,
+          "validation_mse": 0.009726978125491002
+        }
+      },
+      "seed": 101,
+      "target_latent_rank": 3,
+      "validation_selected": "linear"
+    },
+    {
+      "models": {
+        "jepa_candidate": {
+          "calibration_bound": 0.2892788460952965,
+          "hidden_shift_coverage": 0.04,
+          "hidden_shift_mse": 0.1929444762424489,
+          "test_coverage": 0.916,
+          "test_mse": 0.018461639164647336,
+          "validation_mse": 0.016792754531658457
+        },
+        "linear": {
+          "calibration_bound": 0.08925823337092487,
+          "hidden_shift_coverage": 0.004,
+          "hidden_shift_mse": 0.11978748502418868,
+          "test_coverage": 0.9,
+          "test_mse": 0.0018217231522821569,
+          "validation_mse": 0.0018255721724756175
+        },
+        "persistence": {
+          "calibration_bound": 0.19698897366368945,
+          "hidden_shift_coverage": 0.012,
+          "hidden_shift_mse": 0.1556247776125938,
+          "test_coverage": 0.916,
+          "test_mse": 0.009571137743441597,
+          "validation_mse": 0.009071659840754412
+        }
+      },
+      "seed": 137,
+      "target_latent_rank": 3,
+      "validation_selected": "linear"
+    },
+    {
+      "models": {
+        "jepa_candidate": {
+          "calibration_bound": 0.29500658184823614,
+          "hidden_shift_coverage": 0.04,
+          "hidden_shift_mse": 0.21261886021823648,
+          "test_coverage": 0.904,
+          "test_mse": 0.01947758669707057,
+          "validation_mse": 0.016873034027536246
+        },
+        "linear": {
+          "calibration_bound": 0.09528416792002625,
+          "hidden_shift_coverage": 0.004,
+          "hidden_shift_mse": 0.13527051898969075,
+          "test_coverage": 0.928,
+          "test_mse": 0.0018528506124727724,
+          "validation_mse": 0.0017697840979782817
+        },
+        "persistence": {
+          "calibration_bound": 0.19213786413988754,
+          "hidden_shift_coverage": 0.02,
+          "hidden_shift_mse": 0.17053962731742142,
+          "test_coverage": 0.916,
+          "test_mse": 0.008977621653649282,
+          "validation_mse": 0.008915705441883087
+        }
+      },
+      "seed": 181,
+      "target_latent_rank": 3,
+      "validation_selected": "linear"
+    }
+  ],
+  "synthetic_only": true
+}

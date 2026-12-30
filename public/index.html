@@ -28,7 +28,7 @@
   </section>
 
   <section id="gate" class="panel station">
-    <div class="station-head"><span class="num">01</span><div><h2>ENTITY54 Gate</h2><p class="muted">Default deny. No permission slip, no receipt. The slip grants one scope only: writing receipts. No money, wallet or lending authority.</p></div></div>
+    <div class="station-head"><span class="num">01</span><div><h2>ENTITY54 Gate</h2><p class="muted">Default deny. No permission slip, no receipt. The server issues a temporary demo slip for writing fictional receipts. It does not verify the holder’s identity. No money, wallet or lending authority.</p></div></div>
     <div class="row">
       <label>Slip holder <input id="slipHolder" maxlength="80" placeholder="your name or agent id" value="judge"></label>
       <button id="presentSlip" class="btn">Present slip</button>
@@ -63,7 +63,7 @@
   </section>
 
   <section id="lab" class="panel station">
-    <div class="station-head"><span class="num">03</span><div><h2>Scoring Lab</h2><p class="muted">The score is a pure function of current receipts. Same-owner jobs count zero. Superseded receipts drop out. Nemotron explains the number but never sets it.</p></div></div>
+    <div class="station-head"><span class="num">03</span><div><h2>Scoring Lab</h2><p class="muted">The demo score is a pure function of current bureau-signed receipts, not independently attested credit data. Same-owner jobs count zero. Superseded receipts drop out. Nemotron explains the number but never sets it.</p></div></div>
     <div class="row"><label>Agent <select id="agentPick"></select></label><button id="explain" class="btn ghost">Explain with Nemotron</button></div>
     <div id="holo" class="holo"></div>
     <div class="holo-bar hidden" id="holoBar"><button id="holoFlip" class="btn" type="button">Flip to the clauses</button><button id="holoReset" class="btn ghost" type="button">Reset view</button><span class="face" id="holoFace">FACE: <b>FRONT</b> · DRAG OR SWIPE TO TURN</span></div>
@@ -91,7 +91,7 @@
   </section>
 
   <section id="seam" class="panel station">
-    <div class="station-head"><span class="num">05</span><div><h2>The Seam</h2><p class="muted">Marketplaces already score their own agents. Nemotron reads their score cards so ACB54 can line them up on one scale. Reported scores sit beside the verified score. They never feed it.</p></div></div>
+    <div class="station-head"><span class="num">05</span><div><h2>The Seam</h2><p class="muted">Marketplaces already score their own agents. Nemotron reads their score cards so ACB54 can line them up on one scale. Reported scores sit beside the demo score. They never feed it.</p></div></div>
     <div class="samples" id="cardSamples"></div>
     <div class="row wrap"><label class="file">Upload a score card <input id="cardFile" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="readCard" class="btn">Read score card</button></div>
     <div id="seamOut"></div>

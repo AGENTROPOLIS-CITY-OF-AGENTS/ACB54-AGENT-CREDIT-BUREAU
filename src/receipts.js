@@ -7,6 +7,7 @@
 //    back at the original. The original's bytes never change.
 import crypto from 'node:crypto';
 import { canonical } from './canonical.js';
+import { normalizeIdentity } from './score.js';
 
 export const RECEIPT_VERSION = 1;
 export const GENESIS = '0'.repeat(64);
@@ -37,14 +38,15 @@ const REQUIRED = ['work_order', 'work_version', 'agent', 'acceptor', 'outcome'];
 
 export function validateFields(f) {
   const errors = [];
-  for (const k of REQUIRED) if (f[k] === undefined || f[k] === null || f[k] === '') errors.push(`${k} is required`);
-  for (const p of ['agent', 'acceptor']) {
-    if (f[p] && (!f[p].id || !f[p].operator)) errors.push(`${p}.id and ${p}.operator are required`);
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return ['fields must be an object'];
+  for (const k of ['work_order','work_version']) if (typeof f[k] !== 'string' || !f[k].trim() || f[k].length > 200) errors.push(k+' must be a nonempty bounded string');
+  for (const p of ['agent','acceptor']) for (const k of ['id','operator']) {
+    if (typeof f[p]?.[k] !== 'string' || !f[p][k].trim() || f[p][k].length > 200) errors.push(p+'.'+k+' must be a nonempty bounded string');
   }
-  if (f.outcome && !['accepted', 'rejected'].includes(f.outcome)) errors.push('outcome must be accepted or rejected');
-  for (const k of ['work_order', 'work_version']) {
-    if (typeof f[k] === 'string' && f[k].length > 200) errors.push(`${k} is too long`);
-  }
+  if (!['accepted','rejected'].includes(f.outcome)) errors.push('outcome must be accepted or rejected');
+  if (typeof f.on_time !== 'boolean') errors.push('on_time must be boolean');
+  if (f.terms?.amount !== undefined && (typeof f.terms.amount !== 'number' || !Number.isFinite(f.terms.amount) || f.terms.amount < 0)) errors.push('amount must be finite and nonnegative');
+  if (f.terms?.paid !== undefined && typeof f.terms.paid !== 'boolean') errors.push('paid must be boolean');
   return errors;
 }
 
@@ -94,6 +96,10 @@ export class Ledger {
     const idem = idempotencyKey(fields);
     const existing = this.entries.find((e) => e.body.idempotency_key === idem && !e.body.supersedes);
     if (existing) return { ok: true, status: 200, retried: true, entry: existing };
+    const conflict = this.entries.find(e => !e.body.supersedes &&
+      normalizeIdentity(e.body.work_order) === normalizeIdentity(fields.work_order) &&
+      normalizeIdentity(e.body.agent.id) === normalizeIdentity(fields.agent.id));
+    if (conflict) return { ok:false, status:409, error:'work order already recorded; use correction, not a new receipt' };
 
     return { ok: true, status: 201, retried: false, entry: this.#append(this.#body('acceptance', fields, gate.slip, evidence, idem, null, null, now)) };
   }
@@ -110,6 +116,9 @@ export class Ledger {
     const merged = { ...pick(original.body), ...fields };
     // The job stays the same job: a correction cannot move the score onto another work order.
     merged.work_order = original.body.work_order;
+    for (const p of ['agent','acceptor']) {
+      if (canonical(merged[p]) !== canonical(original.body[p])) return { ok:false, status:400, error:'correction cannot reassign parties' };
+    }
     const errors = validateFields(merged);
     if (errors.length) return { ok: false, status: 400, error: errors.join('; ') };
     const body = this.#body('supersession', merged, gate.slip, evidence, original.body.idempotency_key, originalId, String(reason).slice(0, 500), now);
@@ -124,9 +133,9 @@ export class Ledger {
       work_version: String(f.work_version),
       agent: { id: String(f.agent.id), operator: String(f.agent.operator) },
       acceptor: { id: String(f.acceptor.id), operator: String(f.acceptor.operator) },
-      different_owners: String(f.agent.operator).toLowerCase() !== String(f.acceptor.operator).toLowerCase(),
+      different_owners: normalizeIdentity(f.agent.operator) !== normalizeIdentity(f.acceptor.operator) && normalizeIdentity(f.agent.id) !== normalizeIdentity(f.acceptor.id),
       outcome: f.outcome,
-      on_time: f.on_time !== false,
+      on_time: f.on_time === true,
       terms: { paid: Boolean(f.terms?.paid), amount: Number(f.terms?.amount || 0), currency: f.terms?.currency || null },
       slip,
       evidence: evidence || { sha256: null, extracted_by: { provider: 'manual' } },
