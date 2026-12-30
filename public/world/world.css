@@ -1,5 +1,6 @@
 :root{color-scheme:dark;--cyan:#00d9ef;--red:#ff2a3c;--ink:#eef4f7;--muted:#8b98a3;--line:rgba(0,217,239,.28);--glass:rgba(4,7,10,.72);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:Inter,"Helvetica Neue",Arial,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html,body{background:#000;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh}
 #stage{position:relative;display:block;width:100%;height:100vh;height:100svh;height:100dvh;min-height:320px;touch-action:none}

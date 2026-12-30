@@ -66,6 +66,7 @@ test('the 3D world is served with its model and no inline styles', async (t) => 
   const html = await page.text();
   assert.ok(html.includes('boot.js') && !/<style|style=/.test(html), 'world page keeps the CSP: no inline styles');
   assert.ok(!/<script>/.test(html), 'world page keeps the CSP: no inline scripts');
+  assert.ok(/\[hidden\]\{display:none!important\}/.test(await (await fetch(base + '/world/world.css')).text()), 'hidden panels never cover the page');
   assert.ok(/id="boot"[\s\S]*Agent Credit Bureau/.test(html), 'plain-HTML start screen shows before any script runs');
   for (const f of ['boot.js', 'world.js', 'world.css', 'three-bundle.js']) assert.equal((await fetch(base + '/world/' + f)).status, 200, f);
   assert.ok((await (await fetch(base + '/world/boot.js')).text()).includes('world.js'), 'boot.js loads the world');
