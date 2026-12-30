@@ -535,7 +535,7 @@
   }
   function loadPeople() {
     if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return;
-    new THREE.GLTFLoader().load("ual-human.glb", function (gltf) {
+    var loader = new THREE.GLTFLoader(), onHuman = function (gltf) {
       var clips = {}; gltf.animations.forEach(function (c) { clips[c.name] = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(function (t) { return !/\.scale$/.test(t.name); })); });
       if (!clips.Idle_Loop || !clips.Walk_Loop) return;
       function person(seed, tone, isHero, height) {
@@ -555,7 +555,18 @@
         p.walk = { axis: lane < 2 ? "x" : "z", line: [28.6, 40.4, 28.6, -28.6][lane] + (r() - 0.5) * 0.6, dir: r() < 0.5 ? 1 : -1, s: (r() - 0.5) * 100, v: 1.15 + r() * 0.35 };
         play(p, "walk"); p.acts.walk.time = r() * 1.2;
       }
-    }, undefined, function () { /* people are optional */ });
+    };
+    var embedded = window.ACB54_GLB_B64;
+    if (embedded) {
+      try {
+        var bin = atob(embedded), buf = new Uint8Array(bin.length);
+        for (var bi = 0; bi < bin.length; bi++) buf[bi] = bin.charCodeAt(bi);
+        window.ACB54_GLB_B64 = null;
+        loader.parse(buf.buffer, "", onHuman, function () { /* people are optional */ });
+      } catch (e) { /* people are optional */ }
+    } else {
+      loader.load("ual-human.glb", onHuman, undefined, function () { /* people are optional */ });
+    }
   }
   function play(p, name) { if (p.cur === name) return; p.acts[name].reset().play(); p.acts[p.cur].crossFadeTo(p.acts[name], 0.35, false); p.cur = name; }
   var _hv = new THREE.Vector3();
